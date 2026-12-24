@@ -19,9 +19,7 @@ func _ready():
 	sparks.visible = false
 
 func _process(delta):
-	# Obtém a posição do mouse e calcula a direção
-	var mouse_pos = get_global_mouse_position()
-	var direction = (mouse_pos - global_position).normalized()
+	var direction = Manager.get_aim_direction(self)
 	
 	# Aplica a rotação ao nó Revolver
 	rotation = direction.angle()

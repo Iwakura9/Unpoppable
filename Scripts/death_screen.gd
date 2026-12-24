@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 func _ready() -> void:
+	$KillContainer/HBoxContainer/Restart.grab_focus()
 	if Manager.kill_count > Manager.kill_record:
 		Manager.kill_record = Manager.kill_count
 	$KillContainer/KillCounter.text = "Kills: " + str(Manager.kill_count)

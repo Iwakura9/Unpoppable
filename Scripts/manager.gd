@@ -12,6 +12,25 @@ const NORMAL_SIZE = 64  # Tamanho normal da fonte
 const BIG_SIZE = 92    # Tamanho aumentado
 const ANIMATION_TIME = 0.2
 
+# Mira: mouse ou analógico direito, conforme o último dispositivo usado
+var using_gamepad = OS.has_feature("vita")
+var aim_direction = Vector2.RIGHT
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		using_gamepad = false
+	elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.4):
+		using_gamepad = true
+
+func get_aim_direction(arma: Node2D) -> Vector2:
+	if using_gamepad:
+		var stick = Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down")
+		if stick != Vector2.ZERO:  # Analógico solto mantém a última direção
+			aim_direction = stick.normalized()
+	else:
+		aim_direction = (arma.get_global_mouse_position() - arma.global_position).normalized()
+	return aim_direction
+
 func reset() -> void:
 	kill_count = 0
 	vidas_player = 3
@@ -133,7 +152,12 @@ func show_round(round) -> void:
 
 func animate_font_size(label) -> void:
 	var tween = label.create_tween()
-	if tween:
+	if OS.has_feature("vita"):
+		# Cada tamanho de fonte gera um atlas novo na GPU; no Vita só escala o texto
+		label.scale = Vector2.ONE
+		tween.tween_property(label, "scale", Vector2.ONE * BIG_SIZE / NORMAL_SIZE, ANIMATION_TIME / 2)
+		tween.tween_property(label, "scale", Vector2.ONE, ANIMATION_TIME / 2)
+	elif tween:
 		label.add_theme_font_size_override("font_size", NORMAL_SIZE)
 		tween.tween_property(label, "theme_override_font_sizes/font_size", BIG_SIZE, ANIMATION_TIME / 2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 		tween.tween_property(label, "theme_override_font_sizes/font_size", NORMAL_SIZE, ANIMATION_TIME / 2).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD).set_delay(ANIMATION_TIME / 2)

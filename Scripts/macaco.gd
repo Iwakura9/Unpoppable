@@ -8,7 +8,6 @@ var morreu = false
 
 func _ready() -> void:
 	add_to_group("macaco")
-	print("Macaco", name, "instanciado em", global_position)
 
 func _physics_process(_delta: float) -> void:
 	if player and not morreu:
@@ -102,7 +101,6 @@ func mata_macaco() -> void:
 	
 	if Manager.can_player_kill:
 		Manager.add_kill()
-		print(Manager.kill_count)
 		
 func _on_timer_timeout() -> void:
 	sprite.modulate = Color.WHITE

@@ -11,6 +11,10 @@ var player: Node  # Referência ao jogador
 var spawn_timer: float = 0.0
 
 func _ready() -> void:
+	# A CPU do Vita não aguenta a física de 100 macacos
+	if OS.has_feature("vita"):
+		max_macacos = mini(max_macacos, 30)
+
 	# Encontra o jogador pelo grupo "Player"
 	player = get_tree().get_first_node_in_group("Player")
 	if not player:
@@ -34,7 +38,6 @@ func spawn_macaco() -> void:
 	var spawn_position = Vector2.ZERO
 	var attempts = 0
 	while attempts < max_spawn_attempts:
-		print("tentativa ", attempts)
 		# Calcula uma posição em um anel a 300px do jogador
 		var angle = randf() * 2 * PI  # Ângulo aleatório em radianos
 		spawn_position = player.global_position + Vector2(cos(angle), sin(angle)) * spawn_distance
@@ -49,7 +52,6 @@ func spawn_macaco() -> void:
 		return
 	
 	# Instancia o macaco
-	print("instanciando")
 	var macaco = macaco_scene.instantiate()
 	macaco.global_position = spawn_position
 	get_parent().add_child(macaco)  # Adiciona o macaco como filho do nó principal
